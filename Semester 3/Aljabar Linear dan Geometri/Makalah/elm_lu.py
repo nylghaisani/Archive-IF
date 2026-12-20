@@ -10,12 +10,9 @@ from sklearn.neural_network import MLPClassifier
 from sklearn.exceptions import ConvergenceWarning
 
 warnings.filterwarnings("ignore", category=ConvergenceWarning)
-DATA_PATH = "default_of_credit_card_clients.csv"   # file CSV kamu
+DATA_PATH = "default_of_credit_card_clients.csv"   # file csv kamu
 
-
-# =====================================================================
-# 1. FUNGSI lu_decompose(A) -> Screenshot: code_lu_decompose.png
-# =====================================================================
+# 1. fungsi lu_decompose(A)
 def lu_decompose(A, pivot=True, tol=1e-12):
     """
     Faktorisasi PA = LU dengan partial pivoting (opsional).
@@ -41,7 +38,7 @@ def lu_decompose(A, pivot=True, tol=1e-12):
             raise ValueError(f"Pivot mendekati nol ({U[k, k]:.3e}) pada kolom {k}")
 
         # eliminasi semua baris di bawah pivot sekaligus.
-        # Matematikanya sama: l_ik = a_ik / a_kk, lalu
+        # matematikanya sama: l_ik = a_ik / a_kk, lalu
         # baris_i <- baris_i - l_ik * baris_k untuk semua i > k.
         factors = U[k + 1:, k] / U[k, k]
         L[k + 1:, k] = factors
@@ -54,9 +51,7 @@ def lu_decompose(A, pivot=True, tol=1e-12):
     return P, L, U
 
 
-# =====================================================================
-# 2. SUBSTITUSI MAJU & MUNDUR -> Screenshot: code_substitution.png
-# =====================================================================
+# 2. substitusi maju & mundur
 def forward_substitution(L, b, P=None):
     """Menyelesaikan L y = P b."""
     n = L.shape[0]
@@ -84,9 +79,7 @@ def lu_solve(A, b, pivot=True):
     return backward_substitution(U, y)
 
 
-# =====================================================================
-# 3. ELM FIT & PREDICT -> Screenshot: code_elm.png
-# =====================================================================
+# 3. elm fit & predict
 def relu(Z):
     return np.maximum(0.0, Z)
 
@@ -120,9 +113,7 @@ def elm_predict(X, W, b, beta, threshold=0.5):
     return scores, labels
 
 
-# =====================================================================
-# 4. UPDATE STATISTIK TERAKUMULASI -> Screenshot: code_update.png
-# =====================================================================
+# 4. update statistik terakumulasi
 def update_statistics(HtH_old, Htt_old, X_batch, t_batch, W, b, lam=1e-2):
     """
     Memperbarui statistik H^T H dan H^T t dengan batch baru (Eq. 10),
@@ -137,9 +128,7 @@ def update_statistics(HtH_old, Htt_old, X_batch, t_batch, W, b, lam=1e-2):
     return HtH_new, Htt_new, beta_new
 
 
-# =====================================================================
-# 5. UTILITAS DATASET & METRIK
-# =====================================================================
+# 5. utilitas dataset & metrik
 def load_dataset(path=DATA_PATH):
     """Memuat dataset UCI (dukung .xls/.xlsx atau .csv)."""
     if path.endswith(".csv"):
@@ -147,8 +136,8 @@ def load_dataset(path=DATA_PATH):
     else:
         df = pd.read_excel(path, header=1)
 
-    # Hapus kolom ID dan ambil target
-    df = df.drop(columns=["ID"], errors="ignore")   # hapus kolom ID saja
+    # hapus kolom id dan ambil target
+    df = df.drop(columns=["ID"], errors="ignore")   # hapus kolom id saja
     target_col = df.columns[-1]
     X = df.drop(columns=[target_col]).to_numpy(dtype=np.float64)
     t = df[target_col].to_numpy(dtype=np.float64)
@@ -174,24 +163,22 @@ def rel_residual(A, x, b):
     return np.linalg.norm(A @ x - b) / np.linalg.norm(b)
 
 
-# =====================================================================
-# 6. SKRIP EKSPERIMEN UTAMA (E1 - E5) -> Screenshot: code_main.png
-# =====================================================================
+# 6. skrip eksperimen utama (e1 - e5)
 def main():
-    # --- Parameter Utama ---
+    # parameter utama
     SEEDS = [42, 43, 44, 45, 46]
     LAM_DEFAULT = 1e-2
     L_LIST = [50, 100, 250, 500, 1000, 2000]
     L_E3_E4 = 500
     # nilai eigen terkecil H^T H sekitar 10^2-10^3, jadi lambda <= 1
-    # tidak berpengaruh. Rentang digeser supaya efek lambda terlihat.
+    # tidak berpengaruh. rentang digeser supaya efek lambda terlihat.
     LAM_LIST = [1e-2, 1e0, 1e2, 1e3, 1e4, 1e5, 1e6]
     MLP_PARAMS = dict(hidden_layer_sizes=(L_E3_E4,), activation="relu",
                       solver="adam", learning_rate_init=1e-3,
                       batch_size=256, max_iter=50, early_stopping=True,
                       n_iter_no_change=5)
 
-    # --- Phase 1: Preprocessing ---
+    # phase 1: preprocessing
     X, t = load_dataset(DATA_PATH)
     X_tr, X_te, t_tr, t_te = train_test_split(
         X, t, test_size=0.2, stratify=t, random_state=42
@@ -201,7 +188,7 @@ def main():
     X_te = scaler.transform(X_te)
     print(f"Dataset dimuat: X_tr={X_tr.shape}, X_te={X_te.shape}")
 
-    # --- E1: Pengaruh Jumlah Neuron L ---
+    # e1: pengaruh jumlah neuron L
     print("\n=== E1: ELM-LU vs Jumlah Neuron L (lambda={}) ===".format(LAM_DEFAULT))
     for L in L_LIST:
         res_list, times = [], []
@@ -221,7 +208,7 @@ def main():
             f"| Time={np.mean(times):.3f}+-{np.std(times):.3f}s"
         )
 
-    # --- E2: LU Sendiri vs numpy.linalg.solve ---
+    # e2: lu sendiri vs numpy.linalg.solve
     # yang diukur hanya waktu menyelesaikan A beta = c,
     # karena membentuk H dan H^T H sama untuk kedua metode.
     print("\n=== E2: LU Sendiri vs numpy.linalg.solve ===")
@@ -247,7 +234,7 @@ def main():
             f"| t_solve={np.mean(t_np):.3f}s"
         )
 
-    # --- E3: Pivoting, Regularisasi, dan Conditioning ---
+    # e3: pivoting, regularisasi, dan conditioning
     print(f"\n=== E3: Pengaruh lambda dan Pivoting (L={L_E3_E4}) ===")
     kappas = []
     for lam in LAM_LIST:
@@ -277,7 +264,7 @@ def main():
             f"| r_nopiv={np.nanmean(rnp_list):.2e} | F1={np.nanmean(f1_list):.4f}+-{np.nanstd(f1_list):.4f}"
         )
 
-    # Simpan grafik plot_kappa_lambda.png
+    # simpan grafik plot_kappa_lambda.png
     plt.figure(figsize=(6, 3.8))
     plt.loglog(LAM_LIST, kappas, marker="o", linewidth=1.8, color="#1f4e79")
     plt.xlabel(r"Regularization parameter $\lambda$")
@@ -288,9 +275,9 @@ def main():
     plt.savefig("plot_kappa_lambda.png", dpi=200)
     plt.close()
 
-    # --- E3b: Kapan pivoting penting? (matriks tidak SPD) ---
+    # e3b: kapan pivoting penting? (matriks tidak spd)
     # A = H^T H + lam I selalu SPD, jadi tanpa pivoting pun stabil.
-    # Contoh kecil ini menunjukkan kegagalan LU tanpa pivoting
+    # contoh kecil ini menunjukkan kegagalan LU tanpa pivoting
     # ketika pivot pertama sangat kecil.
     print("\n=== E3b: Demo pivot kecil (A=[[eps,1],[1,1]], b=[1,2]) ===")
     for eps in [1e-4, 1e-8, 1e-12, 1e-16]:
@@ -307,7 +294,7 @@ def main():
         txt_np = "ditolak (pivot ~ 0)" if err_np is None else f"{err_np:.2e}"
         print(f"eps={eps:.0e} | err_pivot={err_p:.2e} | err_nopivot={txt_np}")
 
-    # --- E4: ELM-LU vs Backpropagation (MLP + Adam) ---
+    # e4: elm-lu vs backpropagation (mlp + adam)
     print(f"\n=== E4: ELM-LU vs MLP+Adam (L={L_E3_E4}) ===")
     elm_m, elm_t, mlp_m, mlp_t, mlp_ep = [], [], [], [], []
     for s in SEEDS:
@@ -333,7 +320,7 @@ def main():
               f"| Time={np.mean(t_list):.3f}+-{np.std(t_list):.3f}s "
               f"| Ep={np.mean(ep):.1f}+-{np.std(ep):.1f}")
 
-    # --- E5: Update Model Secara Inkremental (4 Batch) ---
+    # e5: update model secara inkremental (4 batch)
     print(f"\n=== E5: Waktu Update Model per Batch (L={L_E3_E4}) ===")
     n_init = len(X_tr) // 2
     batches = np.array_split(np.arange(n_init, len(X_tr)), 4)
