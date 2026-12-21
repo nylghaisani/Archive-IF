@@ -60,13 +60,13 @@ All metrics are deterministic for the fixed seeds (42–46). Timings depend on t
 
 ## Main results
 
-From the run in `results/run_log.txt`:
+From the run in `results/run_log.txt` (Lenovo IdeaPad, AMD Ryzen 5 8645HS, 14 GB RAM, Windows 11):
 
-- The own LU reaches relative residuals of $10^{-16}$–$10^{-15}$ and agrees with `numpy.linalg.solve` to within $2\times10^{-12}$, but runs 10–45× slower than the optimized LAPACK routine.
-- At $L = 500$, ELM–LU matches the MLP in accuracy (0.816), F1 (0.458 vs. 0.453), and AUC (0.757 vs. 0.756), trains about 4× faster, and is more stable across seeds.
+- The own LU reaches relative residuals of $10^{-16}$–$10^{-15}$ and agrees with `numpy.linalg.solve` to within $2.1\times10^{-12}$. It is as fast as the library at $L = 250$ but 5–128× slower for $L \ge 500$, because the library uses optimized, multi-core LAPACK.
+- At $L = 500$, ELM–LU matches the MLP in accuracy (0.816), F1 (0.458 vs. 0.453), and AUC (0.757 vs. 0.756), trains about 9× faster, and is more stable across seeds.
 - Increasing $\lambda$ from $10^{-2}$ to $10^{6}$ lowers $\kappa_2(A)$ from $7.3\times10^{4}$ to 54, but F1 drops once $\lambda > 10^{3}$.
 - Pivoting makes no difference for the symmetric positive definite $A$, but is essential when a pivot is small (E3b).
-- Updating the model with accumulated statistics is about 10× faster than retraining the MLP.
+- Updating the model with accumulated statistics is about 15× faster than retraining the MLP.
 
 ## Dataset
 
@@ -77,4 +77,4 @@ The data come from credit card clients in Taiwan and are used here as a public s
 ## Links
 
 - Paper (PDF): *to be added*
-- Video demonstration (YouTube): *to be added*
+- Video demonstration (YouTube): https://youtu.be/cpQtXXwf6Mc
